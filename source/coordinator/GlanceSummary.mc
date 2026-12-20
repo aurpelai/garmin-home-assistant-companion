@@ -36,10 +36,6 @@ module GlanceSummary {
         return Application.Storage.getValue(HUMIDITY_KEY) as String or Null;
     }
 
-    function getUpdatedAt(key as String) as Number or Null {
-        return Application.Storage.getValue(key) as Number or Null;
-    }
-
     function isFromCurrentConfiguration() as Boolean {
         var fingerprint = Application.Storage.getValue(FINGERPRINT_KEY) as Number or Null;
 

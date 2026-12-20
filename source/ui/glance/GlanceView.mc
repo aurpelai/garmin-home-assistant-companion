@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
@@ -91,7 +92,7 @@ class GlanceView extends WatchUi.GlanceView {
                 ? Rez.Strings.GlanceSomeLightsOn
                 : Rez.Strings.GlanceAllLightsOff;
 
-        var updatedAt = GlanceSummary.getUpdatedAt(GlanceSummary.LIGHT_UPDATED_AT_KEY);
+        var updatedAt = Application.Storage.getValue(GlanceSummary.LIGHT_UPDATED_AT_KEY) as Number or Null;
 
         return buildRow(icon, tint, text, Freshness.isStale(updatedAt, Freshness.FAST_CHANGING));
     }
@@ -120,7 +121,7 @@ class GlanceView extends WatchUi.GlanceView {
             return null;
         }
 
-        var updatedAt = GlanceSummary.getUpdatedAt(GlanceSummary.CLIMATE_UPDATED_AT_KEY);
+        var updatedAt = Application.Storage.getValue(GlanceSummary.CLIMATE_UPDATED_AT_KEY) as Number or Null;
 
         return new StatusRow(items, Freshness.isStale(updatedAt, Freshness.SLOW_CHANGING));
     }
