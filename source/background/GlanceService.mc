@@ -14,8 +14,14 @@ class GlanceService extends System.ServiceDelegate {
     }
 
     function onTemporalEvent() as Void {
+        if (!Settings.isConfigured()) {
+            Background.deleteTemporalEvent();
+            Background.exit(null);
+            return;
+        }
+
         var webhookId = Application.Storage.getValue(Webhook.REGISTRATION_KEY) as String or Null;
-        if (webhookId == null || !Settings.isConfigured()) {
+        if (webhookId == null) {
             Background.exit(null);
             return;
         }
