@@ -297,7 +297,7 @@ class Coordinator {
 
         if (_haState.isHomeFullyLoaded()) {
             if (errors.size() > 0) {
-                WatchUi.showToast(Rez.Strings.ErrorRefresh, null);
+                WatchUi.showToast(ErrorMessage.resolveRefresh(_client.getFailedTargets()), null);
             }
 
             return;

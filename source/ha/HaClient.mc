@@ -86,6 +86,10 @@ class HaClient {
         return _refreshManager.getErrors();
     }
 
+    function getFailedTargets() as Array<Symbol> {
+        return _refreshManager.getFailedTargets();
+    }
+
     function getRegistration() as String or Null {
         return Application.Storage.getValue(Webhook.REGISTRATION_KEY) as String or Null;
     }

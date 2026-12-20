@@ -52,6 +52,10 @@
     <string id="ErrorNoPhone">Phone not reachable</string>
     <string id="ErrorNotFound">HA not found. Is the URL correct?</string>
     <string id="ErrorRefresh">Couldn't fetch updated data</string>
+    <string id="ErrorRefreshAreas">Couldn't update areas</string>
+    <string id="ErrorRefreshFans">Couldn't update fans</string>
+    <string id="ErrorRefreshLights">Couldn't update lights</string>
+    <string id="ErrorRefreshSensors">Couldn't update sensors</string>
     <string id="ErrorRegistrationFailed">Couldn't set up with HA. Check Home Assistant.</string>
     <string id="ErrorRegistrationRejected">HA rejected this watch's registration</string>
     <string id="ErrorTimeout">No response</string>

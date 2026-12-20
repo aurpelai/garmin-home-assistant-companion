@@ -62,6 +62,10 @@ class RefreshManager {
         return errors;
     }
 
+    function getFailedTargets() as Array<Symbol> {
+        return _errorByTarget.keys();
+    }
+
     function fetchAll() as Void {
         for (var i = 0; i < TARGETS.size(); i++) {
             fetch(TARGETS[i]);
