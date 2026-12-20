@@ -5,31 +5,31 @@ import Toybox.Time;
 (:glance, :background)
 module GlanceSummary {
     const LIGHTS_KEY = "glanceLights";
-    const LIGHTS_UPDATED_AT_KEY = "glanceLightsUpdatedAt";
+    const LIGHT_UPDATED_AT_KEY = "glanceLightsUpdatedAt";
     const TEMPERATURE_KEY = "glanceTemperature";
     const HUMIDITY_KEY = "glanceHumidity";
     const CLIMATE_UPDATED_AT_KEY = "glanceClimateUpdatedAt";
     const FINGERPRINT_KEY = "glanceFingerprint";
 
     function setLightSummary(summary as String or Null) as Void {
-        keyToCurrentConfiguration();
+        discardPreviousConfiguration();
         set(LIGHTS_KEY, summary);
-        stamp(LIGHTS_UPDATED_AT_KEY);
+        setUpdatedAt(LIGHT_UPDATED_AT_KEY);
     }
 
     function setClimate(temperature as Object or Null, humidity as Object or Null) as Void {
-        keyToCurrentConfiguration();
+        discardPreviousConfiguration();
         set(TEMPERATURE_KEY, temperature);
         set(HUMIDITY_KEY, humidity);
-        stamp(CLIMATE_UPDATED_AT_KEY);
+        setUpdatedAt(CLIMATE_UPDATED_AT_KEY);
     }
 
     function getLightSummary() as String or Null {
         return Application.Storage.getValue(LIGHTS_KEY) as String or Null;
     }
 
-    function getLightsUpdatedAt() as Number or Null {
-        return Application.Storage.getValue(LIGHTS_UPDATED_AT_KEY) as Number or Null;
+    function getLightUpdatedAt() as Number or Null {
+        return Application.Storage.getValue(LIGHT_UPDATED_AT_KEY) as Number or Null;
     }
 
     function getTemperature() as String or Null {
@@ -50,7 +50,7 @@ module GlanceSummary {
         return fingerprint == Settings.calculateFingerprint();
     }
 
-    function keyToCurrentConfiguration() as Void {
+    function discardPreviousConfiguration() as Void {
         if (isFromCurrentConfiguration()) {
             return;
         }
@@ -70,7 +70,7 @@ module GlanceSummary {
         Application.Storage.deleteValue(key);
     }
 
-    function stamp(key as String) as Void {
+    function setUpdatedAt(key as String) as Void {
         Application.Storage.setValue(key, Time.now().value());
     }
 }

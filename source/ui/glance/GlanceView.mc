@@ -92,7 +92,7 @@ class GlanceView extends WatchUi.GlanceView {
                 : Rez.Strings.GlanceAllLightsOff;
 
         return new StatusRow([new StatusItem(icon, tint, WatchUi.loadResource(text) as String)],
-            Freshness.isStale(GlanceSummary.getLightsUpdatedAt(), Freshness.FAST_CHANGING));
+            Freshness.isStale(GlanceSummary.getLightUpdatedAt(), Freshness.FAST_CHANGING));
     }
 
     private function buildClimateRow() as StatusRow or Null {
