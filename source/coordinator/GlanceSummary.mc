@@ -28,10 +28,6 @@ module GlanceSummary {
         return Application.Storage.getValue(LIGHTS_KEY) as String or Null;
     }
 
-    function getLightUpdatedAt() as Number or Null {
-        return Application.Storage.getValue(LIGHT_UPDATED_AT_KEY) as Number or Null;
-    }
-
     function getTemperature() as String or Null {
         return Application.Storage.getValue(TEMPERATURE_KEY) as String or Null;
     }
@@ -40,8 +36,8 @@ module GlanceSummary {
         return Application.Storage.getValue(HUMIDITY_KEY) as String or Null;
     }
 
-    function getClimateUpdatedAt() as Number or Null {
-        return Application.Storage.getValue(CLIMATE_UPDATED_AT_KEY) as Number or Null;
+    function getUpdatedAt(key as String) as Number or Null {
+        return Application.Storage.getValue(key) as Number or Null;
     }
 
     function isFromCurrentConfiguration() as Boolean {

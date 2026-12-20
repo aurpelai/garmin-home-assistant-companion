@@ -45,13 +45,13 @@ class GlanceView extends WatchUi.GlanceView {
 
     private function buildStatusRows() as Array<StatusRow> {
         if (!Settings.isConfigured()) {
-            return [new StatusRow([new StatusItem(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW,
-                WatchUi.loadResource(Rez.Strings.GlanceSetupIncomplete) as String)], false)];
+            return [buildRow(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW, Rez.Strings.GlanceSetupIncomplete,
+                false)];
         }
 
         if (!System.getDeviceSettings().phoneConnected) {
-            return [new StatusRow([new StatusItem(Rez.Drawables.GlanceError, Graphics.COLOR_RED,
-                WatchUi.loadResource(Rez.Strings.GlancePhoneDisconnected) as String)], false)];
+            return [buildRow(Rez.Drawables.GlanceError, Graphics.COLOR_RED, Rez.Strings.GlancePhoneDisconnected,
+                false)];
         }
 
         if (!GlanceSummary.isFromCurrentConfiguration()) {
@@ -91,8 +91,9 @@ class GlanceView extends WatchUi.GlanceView {
                 ? Rez.Strings.GlanceSomeLightsOn
                 : Rez.Strings.GlanceAllLightsOff;
 
-        return new StatusRow([new StatusItem(icon, tint, WatchUi.loadResource(text) as String)],
-            Freshness.isStale(GlanceSummary.getLightUpdatedAt(), Freshness.FAST_CHANGING));
+        var updatedAt = GlanceSummary.getUpdatedAt(GlanceSummary.LIGHT_UPDATED_AT_KEY);
+
+        return buildRow(icon, tint, text, Freshness.isStale(updatedAt, Freshness.FAST_CHANGING));
     }
 
     private function buildClimateRow() as StatusRow or Null {
@@ -119,8 +120,13 @@ class GlanceView extends WatchUi.GlanceView {
             return null;
         }
 
-        return new StatusRow(items,
-            Freshness.isStale(GlanceSummary.getClimateUpdatedAt(), Freshness.SLOW_CHANGING));
+        var updatedAt = GlanceSummary.getUpdatedAt(GlanceSummary.CLIMATE_UPDATED_AT_KEY);
+
+        return new StatusRow(items, Freshness.isStale(updatedAt, Freshness.SLOW_CHANGING));
+    }
+
+    private function buildRow(icon as ResourceId, tint as Number, text as ResourceId, isStale as Boolean) as StatusRow {
+        return new StatusRow([new StatusItem(icon, tint, WatchUi.loadResource(text) as String)], isStale);
     }
 
     private function drawTitle(dc as Graphics.Dc, y as Number) as Void {
