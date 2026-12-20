@@ -23,6 +23,10 @@ module Settings {
         return !resolveBaseUrl().equals("") && !getToken().equals("");
     }
 
+    function calculateFingerprint() as Number {
+        return (resolveBaseUrl() + "\n" + getToken()).hashCode();
+    }
+
     function trimTrailingSlash(url as String) as String {
         while (url.length() > 0 && (url.substring(url.length() - 1, url.length()) as String).equals("/")) {
             url = url.substring(0, url.length() - 1) as String;

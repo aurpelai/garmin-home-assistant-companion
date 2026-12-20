@@ -6,6 +6,7 @@ import Toybox.WatchUi;
 (:glance)
 class GlanceView extends WatchUi.GlanceView {
     private const ICON_GAP = 8;
+    private const STALE_COLOR = Graphics.COLOR_DK_GRAY;
 
     private var _titleFont as Graphics.VectorFont;
     private var _statusFont as Graphics.VectorFont;
@@ -38,18 +39,23 @@ class GlanceView extends WatchUi.GlanceView {
 
         for (var index = 0; index < rows.size(); index++) {
             var y = (index + 2) * height / (lineCount + 1);
-            drawItems(dc, y, rows[index].items);
+            drawRow(dc, y, rows[index]);
         }
     }
 
     private function buildStatusRows() as Array<StatusRow> {
         if (!Settings.isConfigured()) {
-            return [buildSetupIncompleteRow()];
+            return [new StatusRow([new StatusItem(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW,
+                WatchUi.loadResource(Rez.Strings.GlanceSetupIncomplete) as String)], false)];
         }
 
         if (!System.getDeviceSettings().phoneConnected) {
             return [new StatusRow([new StatusItem(Rez.Drawables.GlanceError, Graphics.COLOR_RED,
-                WatchUi.loadResource(Rez.Strings.GlancePhoneDisconnected) as String)])];
+                WatchUi.loadResource(Rez.Strings.GlancePhoneDisconnected) as String)], false)];
+        }
+
+        if (!GlanceSummary.isFromCurrentConfiguration()) {
+            return [];
         }
 
         var rows = [] as Array<StatusRow>;
@@ -64,16 +70,7 @@ class GlanceView extends WatchUi.GlanceView {
             rows.add(climateRow);
         }
 
-        if (rows.size() == 0) {
-            return [buildSetupIncompleteRow()];
-        }
-
         return rows;
-    }
-
-    private function buildSetupIncompleteRow() as StatusRow {
-        return new StatusRow([new StatusItem(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW,
-            WatchUi.loadResource(Rez.Strings.GlanceSetupIncomplete) as String)]);
     }
 
     private function buildLightRow() as StatusRow or Null {
@@ -94,7 +91,8 @@ class GlanceView extends WatchUi.GlanceView {
                 ? Rez.Strings.GlanceSomeLightsOn
                 : Rez.Strings.GlanceAllLightsOff;
 
-        return new StatusRow([new StatusItem(icon, tint, WatchUi.loadResource(text) as String)]);
+        return new StatusRow([new StatusItem(icon, tint, WatchUi.loadResource(text) as String)],
+            Freshness.isStale(GlanceSummary.getLightsUpdatedAt(), Freshness.FAST_CHANGING));
     }
 
     private function buildClimateRow() as StatusRow or Null {
@@ -117,7 +115,12 @@ class GlanceView extends WatchUi.GlanceView {
             ));
         }
 
-        return items.size() == 0 ? null : new StatusRow(items);
+        if (items.size() == 0) {
+            return null;
+        }
+
+        return new StatusRow(items,
+            Freshness.isStale(GlanceSummary.getClimateUpdatedAt(), Freshness.SLOW_CHANGING));
     }
 
     private function drawTitle(dc as Graphics.Dc, y as Number) as Void {
@@ -125,14 +128,17 @@ class GlanceView extends WatchUi.GlanceView {
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function drawItems(dc as Graphics.Dc, y as Number, items as Array<StatusItem>) as Void {
+    private function drawRow(dc as Graphics.Dc, y as Number, row as StatusRow) as Void {
+        var items = row.items;
         var columnWidth = dc.getWidth() / items.size();
+        dc.setColor(row.isStale ? STALE_COLOR : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
         for (var index = 0; index < items.size(); index++) {
             var item = items[index];
             var x = columnWidth * index;
             var icon = WatchUi.loadResource(item.icon) as BitmapResource;
-            dc.drawBitmap2(x, y - icon.getHeight() / 2, icon, { :tintColor => item.tint });
+            dc.drawBitmap2(x, y - icon.getHeight() / 2, icon,
+                { :tintColor => row.isStale ? STALE_COLOR : item.tint });
             dc.drawText(x + icon.getWidth() + ICON_GAP, y, _statusFont, item.text,
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
