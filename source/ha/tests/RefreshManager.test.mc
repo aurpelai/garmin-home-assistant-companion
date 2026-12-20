@@ -35,9 +35,9 @@ module RefreshManagerTest {
         return new RefreshManager(requests.method(:build), log.method(:onTarget), scheduler);
     }
 
-    function failEveryAttempt(request as FakeRequest, scheduler as FakeScheduler, reason as Number or Symbol) as Void {
+    function failEveryAttempt(request as FakeRequest, scheduler as FakeScheduler, error as RequestError) as Void {
         for (var i = 0; i < 4; i++) {
-            request.settle(null, new RequestError(reason, null));
+            request.settle(null, error);
             scheduler.runScheduled();
         }
     }
@@ -134,14 +134,31 @@ function everyFailureIsKeptInTargetOrder(logger as Test.Logger) as Boolean {
 
     manager.fetchAll();
     requests.of(FetchTarget.STRUCTURE).settle({}, null);
-    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.SENSORS), scheduler, -2);
+    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.SENSORS), scheduler, new RequestError(-2, null));
     requests.of(FetchTarget.FANS).settle({}, null);
-    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.LIGHTS), scheduler, RequestError.TEMPLATE_ERROR);
+    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.LIGHTS), scheduler,
+        new RequestError(RequestError.TEMPLATE_ERROR, null));
 
     var errors = manager.getErrors();
     Test.assertEqual(errors.size(), 2);
     Test.assertEqual(errors[0].toDiagnosticCode(), "templateError (lights)");
     Test.assertEqual(errors[1].toDiagnosticCode(), "-2 (sensors)");
+    return true;
+}
+
+(:test)
+function aFailedRegistrationIsListedUnderTheTargetItFailed(logger as Test.Logger) as Boolean {
+    var requests = new FakeRequests();
+    var scheduler = new FakeScheduler();
+    var manager = RefreshManagerTest.managerWith(requests, new SettleLog(), scheduler);
+
+    manager.fetch(FetchTarget.LIGHTS);
+    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.LIGHTS), scheduler,
+        new RequestError(HttpStatus.UNAUTHORIZED, RequestType.REGISTRATION));
+
+    var failedTargets = manager.getFailedTargets();
+    Test.assertEqual(failedTargets.size(), 1);
+    Test.assertEqual(failedTargets[0], FetchTarget.LIGHTS);
     return true;
 }
 
@@ -154,7 +171,7 @@ function aNewerRequestReplacesOnlyItsOwnTargetsFailure(logger as Test.Logger) as
     manager.fetch(FetchTarget.FANS);
     manager.fetch(FetchTarget.SENSORS);
 
-    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.FANS), scheduler, -2);
+    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.FANS), scheduler, new RequestError(-2, null));
     Test.assertEqual(manager.getErrors().size(), 1);
 
     manager.fetch(FetchTarget.FANS);
@@ -171,7 +188,7 @@ function aFetchStartingFromIdleClearsEarlierFailures(logger as Test.Logger) as B
 
     manager.fetch(FetchTarget.SENSORS);
 
-    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.SENSORS), scheduler, -2);
+    RefreshManagerTest.failEveryAttempt(requests.of(FetchTarget.SENSORS), scheduler, new RequestError(-2, null));
     Test.assertEqual(manager.getErrors().size(), 1);
 
     manager.fetch(FetchTarget.LIGHTS);

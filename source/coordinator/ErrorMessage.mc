@@ -2,6 +2,13 @@ import Toybox.Communications;
 import Toybox.Lang;
 
 module ErrorMessage {
+    const REFRESH_FAILURE_BY_TARGET = {
+        FetchTarget.STRUCTURE => Rez.Strings.ErrorRefreshAreas,
+        FetchTarget.LIGHTS => Rez.Strings.ErrorRefreshLights,
+        FetchTarget.FANS => Rez.Strings.ErrorRefreshFans,
+        FetchTarget.SENSORS => Rez.Strings.ErrorRefreshSensors
+    };
+
     function resolveCommon(errors as Array<RequestError>) as ResourceId {
         var message = resolve(errors[0]);
 
@@ -12,6 +19,14 @@ module ErrorMessage {
         }
 
         return message;
+    }
+
+    function resolveRefresh(failedTargets as Array<Symbol>) as ResourceId {
+        if (failedTargets.size() != 1) {
+            return Rez.Strings.ErrorRefresh;
+        }
+
+        return REFRESH_FAILURE_BY_TARGET.get(failedTargets[0]) as ResourceId;
     }
 
     function resolve(error as RequestError) as ResourceId {

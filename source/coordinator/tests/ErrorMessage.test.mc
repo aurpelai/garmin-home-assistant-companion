@@ -71,3 +71,19 @@ function failuresSharingAMessageShowItAndMixedOnesReadAsUnknown(logger as Test.L
         new RequestError(HttpStatus.NOT_FOUND, FetchTarget.SENSORS)]), Rez.Strings.ErrorUnknown);
     return true;
 }
+
+(:test)
+function aRefreshFailingOnOneTargetNamesIt(logger as Test.Logger) as Boolean {
+    Test.assertEqual(ErrorMessage.resolveRefresh([FetchTarget.STRUCTURE]), Rez.Strings.ErrorRefreshAreas);
+    Test.assertEqual(ErrorMessage.resolveRefresh([FetchTarget.LIGHTS]), Rez.Strings.ErrorRefreshLights);
+    Test.assertEqual(ErrorMessage.resolveRefresh([FetchTarget.FANS]), Rez.Strings.ErrorRefreshFans);
+    Test.assertEqual(ErrorMessage.resolveRefresh([FetchTarget.SENSORS]), Rez.Strings.ErrorRefreshSensors);
+    return true;
+}
+
+(:test)
+function aRefreshFailingOnSeveralTargetsReadsAsGeneric(logger as Test.Logger) as Boolean {
+    Test.assertEqual(ErrorMessage.resolveRefresh([FetchTarget.LIGHTS, FetchTarget.SENSORS]),
+        Rez.Strings.ErrorRefresh);
+    return true;
+}
