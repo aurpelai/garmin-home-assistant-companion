@@ -43,6 +43,10 @@ class GlanceView extends WatchUi.GlanceView {
     }
 
     private function buildStatusRows() as Array<StatusRow> {
+        if (!Settings.isConfigured()) {
+            return [buildSetupIncompleteRow()];
+        }
+
         if (!System.getDeviceSettings().phoneConnected) {
             return [new StatusRow([new StatusItem(Rez.Drawables.GlanceError, Graphics.COLOR_RED,
                 WatchUi.loadResource(Rez.Strings.GlancePhoneDisconnected) as String)])];
@@ -61,11 +65,15 @@ class GlanceView extends WatchUi.GlanceView {
         }
 
         if (rows.size() == 0) {
-            return [new StatusRow([new StatusItem(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW,
-                WatchUi.loadResource(Rez.Strings.GlanceSetupIncomplete) as String)])];
+            return [buildSetupIncompleteRow()];
         }
 
         return rows;
+    }
+
+    private function buildSetupIncompleteRow() as StatusRow {
+        return new StatusRow([new StatusItem(Rez.Drawables.GlanceInfo, Graphics.COLOR_YELLOW,
+            WatchUi.loadResource(Rez.Strings.GlanceSetupIncomplete) as String)]);
     }
 
     private function buildLightRow() as StatusRow or Null {
