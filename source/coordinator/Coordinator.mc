@@ -279,8 +279,7 @@ class Coordinator {
             HaPayload.parseAverages(result, "areas"),
             HaPayload.parseAverages(result, "floors"));
         var climate = HaPayload.parseClimate(result);
-        GlanceSummary.setTemperature(climate.get("temperature"));
-        GlanceSummary.setHumidity(climate.get("humidity"));
+        GlanceSummary.setClimate(climate.get("temperature"), climate.get("humidity"));
     }
 
     private function refresh() as Void {

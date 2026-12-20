@@ -9,6 +9,8 @@ import Toybox.System;
 // just exits and leaves the last good summary in place rather than recovering.
 (:background)
 class GlanceService extends System.ServiceDelegate {
+    private var _fingerprint as Number or Null;
+
     function initialize() {
         ServiceDelegate.initialize();
     }
@@ -26,6 +28,7 @@ class GlanceService extends System.ServiceDelegate {
             return;
         }
 
+        _fingerprint = Settings.calculateFingerprint();
         Communications.makeWebRequest(
             Settings.resolveBaseUrl() + "/api/webhook/" + webhookId,
             {
@@ -55,6 +58,10 @@ class GlanceService extends System.ServiceDelegate {
             return;
         }
 
+        if (_fingerprint != Settings.calculateFingerprint()) {
+            return;
+        }
+
         var payload = data.get(ResponseType.TEMPLATE_RENDER_ROOT_KEY);
 
         if (!(payload instanceof Dictionary) || ResponseType.isRenderError(payload)) {
@@ -66,7 +73,6 @@ class GlanceService extends System.ServiceDelegate {
 
         var climate = payload.get("climate");
         var averages = climate instanceof Dictionary ? climate : ({} as Dictionary);
-        GlanceSummary.setTemperature(averages.get("temperature"));
-        GlanceSummary.setHumidity(averages.get("humidity"));
+        GlanceSummary.setClimate(averages.get("temperature"), averages.get("humidity"));
     }
 }
