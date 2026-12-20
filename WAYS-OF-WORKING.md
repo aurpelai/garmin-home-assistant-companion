@@ -30,6 +30,8 @@ Settling the approach and writing it into a spec are one state, not two: a ticke
 
 ## Filing a spec
 
+When the discussion settling an issue's approach ends, its decisions are posted as a comment on the issue, headed `Decisions from settling the approach:` and numbered, one bolded topic per decision. The comment is the record the spec is written from.
+
 Once an issue's design has been discussed and settled, the outcome is written up as a **spec**. The spec is a separate, linked ticket — never edited into the original issue's body. The original body is the frozen record of what was asked; rewriting it taints that intent.
 
 A spec ticket:
